@@ -1,0 +1,393 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Tableau de bord{% endblock %}
+{% block body_class %}page-dashboard{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    <!-- ============================================================
+         DASHBOARD SIDEBAR NAV
+         ============================================================ -->
+    <aside class="dashboard-sidebar" aria-label="Navigation du tableau de bord">
+        <!-- User mini-card -->
+        <div class="dashboard-sidebar__user">
+            <div class="sidebar-avatar" aria-hidden="true">
+                {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="{{ user.get_full_name }}" />
+                {% else %}
+                    <span>{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+                {% endif %}
+            </div>
+            <div>
+                <strong class="sidebar-user-name">{{ user.get_full_name }}</strong>
+                <span class="sidebar-user-role">
+                    {% if user.role == 'entreprise' %}Recruteur{% elif user.role == 'admin' %}Administrateur{% else %}Candidat{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- Navigation links -->
+        <nav class="dashboard-nav" aria-label="Menu du tableau de bord">
+            <a href="{% url 'dashboard:home' %}" class="dashboard-nav__link {% block dash_home %}{% endblock %}" aria-current="{% block dash_home_current %}false{% endblock %}">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="2" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="10" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="10" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+                Vue d'ensemble
+            </a>
+
+            {% if user.role == 'etudiant' or user.role == 'candidat' %}
+            <a href="{% url 'dashboard:applications' %}" class="dashboard-nav__link {% block dash_apps %}{% endblock %}">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 2h10a1 1 0 011 1v14l-3-2-2 2-2-2-3 2V3a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 7h4M7 10h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Mes candidatures
+                {% if pending_count %}<span class="nav-badge">{{ pending_count }}</span>{% endif %}
+            </a>
+            <a href="{% url 'dashboard:favorites' %}" class="dashboard-nav__link {% block dash_favs %}{% endblock %}">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 15.5s-7-4-7-9a4 4 0 018 0 4 4 0 018 0c0 5-9 9-9 9z" stroke="currentColor" stroke-width="1.5"/></svg>
+                Mes favoris
+            </a>
+            {% endif %}
+
+            {% if user.role == 'entreprise' %}
+            <a href="{% url 'dashboard:my_offers' %}" class="dashboard-nav__link {% block dash_offers %}{% endblock %}">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2" y="5" width="14" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M6 5V4a3 3 0 016 0v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Mes offres
+            </a>
+            <a href="{% url 'dashboard:received_applications' %}" class="dashboard-nav__link {% block dash_received %}{% endblock %}">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="6" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M3 16c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Candidatures reçues
+                {% if new_applications_count %}<span class="nav-badge nav-badge--new">{{ new_applications_count }}</span>{% endif %}
+            </a>
+            {% endif %}
+
+            <a href="{% url 'accounts:profile' %}" class="dashboard-nav__link">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="6" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M3 16c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Mon profil
+            </a>
+
+            <a href="#" class="dashboard-nav__link">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M9 1v2M9 15v2M1 9h2M15 9h2M3.2 3.2l1.4 1.4M13.4 13.4l1.4 1.4M3.2 14.8l1.4-1.4M13.4 4.6l1.4-1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Paramètres
+            </a>
+
+            {% if user.role == 'admin' %}
+            <div class="dashboard-nav__divider" aria-hidden="true"></div>
+            <span class="dashboard-nav__section-label">Administration</span>
+            <a href="{% url 'dashboard:admin' %}" class="dashboard-nav__link">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2l1.8 4h4.2l-3.4 2.5 1.3 4L9 10 5.1 12.5l1.3-4L3 6h4.2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                Administration
+            </a>
+            {% endif %}
+
+            <div class="dashboard-nav__divider" aria-hidden="true"></div>
+            <a href="{% url 'accounts:logout' %}" class="dashboard-nav__link dashboard-nav__link--danger">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M7 16H3a1 1 0 01-1-1V3a1 1 0 011-1h4M12 13l4-4-4-4M16 9H7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Déconnexion
+            </a>
+        </nav>
+    </aside>
+
+    <!-- ============================================================
+         DASHBOARD MAIN CONTENT
+         ============================================================ -->
+    <main class="dashboard-main" id="main-content">
+
+        <!-- Page Header -->
+        <div class="dashboard-header">
+            <div>
+                <h1 class="dashboard-title">
+                    Bonjour, {{ user.first_name }} 👋
+                </h1>
+                <p class="dashboard-sub">
+                    {% now "l d F Y" %} — Voici un résumé de votre activité.
+                </p>
+            </div>
+            {% if user.role == 'entreprise' %}
+            <a href="{% url 'offers:create' %}" class="btn btn--primary">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Publier une offre
+            </a>
+            {% else %}
+            <a href="{% url 'offers:list' %}" class="btn btn--primary">
+                Explorer les offres
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- ===== STATS CARDS ===== -->
+        <div class="dashboard-stats" aria-label="Statistiques">
+            {% if user.role == 'etudiant' or user.role == 'candidat' %}
+            <div class="stat-card">
+                <div class="stat-card__icon stat-card__icon--blue" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M6 3h12a1 1 0 011 1v18l-4-2-3 2-3-2-4 2V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                </div>
+                <div>
+                    <span class="stat-card__value">{{ applications_count|default:12 }}</span>
+                    <span class="stat-card__label">Candidatures envoyées</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__icon stat-card__icon--green" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 20s-8-4.5-8-10a5 5 0 0110 0 5 5 0 0110 0c0 5.5-12 10-12 10z" stroke="currentColor" stroke-width="1.8"/></svg>
+                </div>
+                <div>
+                    <span class="stat-card__value">{{ favorites_count|default:7 }}</span>
+                    <span class="stat-card__label">Offres sauvegardées</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__icon stat-card__icon--orange" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                    <span class="stat-card__value">{{ pending_count|default:3 }}</span>
+                    <span class="stat-card__label">En attente de réponse</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__icon stat-card__icon--purple" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4M5 3h14a1 1 0 011 1v16a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div>
+                    <span class="stat-card__value">{{ accepted_count|default:1 }}</span>
+                    <span class="stat-card__label">Réponses positives</span>
+                </div>
+            </div>
+
+            {% elif user.role == 'entreprise' %}
+            <div class="stat-card">
+                <div class="stat-card__icon stat-card__icon--blue" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="14" rx="1.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 7V5a4 4 0 018 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                    <span class="stat-card__value">{{ active_offers_count|default:5 }}</span>
+                    <span class="stat-card__label">Offres actives</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__icon stat-card__icon--green" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                    <span class="stat-card__value">{{ total_applications|default:87 }}</span>
+                    <span class="stat-card__label">Candidatures reçues</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__icon stat-card__icon--orange" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg>
+                </div>
+                <div>
+                    <span class="stat-card__value">{{ total_views|default:1240 }}</span>
+                    <span class="stat-card__label">Vues des annonces</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__icon stat-card__icon--purple" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg>
+                </div>
+                <div>
+                    <span class="stat-card__value">{{ shortlisted_count|default:14 }}</span>
+                    <span class="stat-card__label">Candidats retenus</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ===== CONTENT GRID ===== -->
+        <div class="dashboard-content-grid">
+
+            <!-- Recent Applications / Offers -->
+            <section class="dashboard-card" aria-labelledby="recent-heading">
+                <div class="dashboard-card__header">
+                    <h2 class="dashboard-card__title" id="recent-heading">
+                        {% if user.role == 'entreprise' %}Candidatures récentes{% else %}Mes candidatures récentes{% endif %}
+                    </h2>
+                    <a href="{% if user.role == 'entreprise' %}{% url 'dashboard:received_applications' %}{% else %}{% url 'dashboard:applications' %}{% endif %}" class="card-link">
+                        Voir tout →
+                    </a>
+                </div>
+
+                {% if recent_applications %}
+                <div class="applications-table" role="table" aria-label="Candidatures récentes">
+                    <div class="table-header" role="row">
+                        <span role="columnheader">Offre</span>
+                        <span role="columnheader">Entreprise</span>
+                        <span role="columnheader">Date</span>
+                        <span role="columnheader">Statut</span>
+                        <span role="columnheader">Action</span>
+                    </div>
+                    {% for app in recent_applications %}
+                    <div class="table-row" role="row">
+                        <span class="table-cell" role="cell">
+                            <a href="{% url 'offers:detail' pk=app.offer.pk %}">{{ app.offer.title|truncatechars:35 }}</a>
+                        </span>
+                        <span class="table-cell" role="cell">{{ app.offer.company.name }}</span>
+                        <span class="table-cell" role="cell">{{ app.created_at|date:"d M Y" }}</span>
+                        <span class="table-cell" role="cell">
+                            <span class="app-status app-status--{{ app.status }}">
+                                {{ app.get_status_display }}
+                            </span>
+                        </span>
+                        <span class="table-cell" role="cell">
+                            <a href="{% url 'offers:detail' pk=app.offer.pk %}" class="btn btn--sm btn--ghost">Voir</a>
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <!-- Static placeholder data -->
+                <div class="applications-table" role="table" aria-label="Candidatures récentes">
+                    <div class="table-header" role="row">
+                        <span role="columnheader">Offre</span>
+                        <span role="columnheader">Entreprise</span>
+                        <span role="columnheader">Date</span>
+                        <span role="columnheader">Statut</span>
+                        <span role="columnheader">Action</span>
+                    </div>
+                    <div class="table-row" role="row">
+                        <span class="table-cell" role="cell"><a href="#">Développeur Full-Stack Stagiaire</a></span>
+                        <span class="table-cell" role="cell">Orange Afrique</span>
+                        <span class="table-cell" role="cell">12 juin 2025</span>
+                        <span class="table-cell" role="cell"><span class="app-status app-status--pending">En attente</span></span>
+                        <span class="table-cell" role="cell"><a href="#" class="btn btn--sm btn--ghost">Voir</a></span>
+                    </div>
+                    <div class="table-row" role="row">
+                        <span class="table-cell" role="cell"><a href="#">Junior Data Analyst Intern</a></span>
+                        <span class="table-cell" role="cell">Banque Mondiale</span>
+                        <span class="table-cell" role="cell">5 juin 2025</span>
+                        <span class="table-cell" role="cell"><span class="app-status app-status--reviewing">En examen</span></span>
+                        <span class="table-cell" role="cell"><a href="#" class="btn btn--sm btn--ghost">Voir</a></span>
+                    </div>
+                    <div class="table-row" role="row">
+                        <span class="table-cell" role="cell"><a href="#">Bourse Doctorale – Climat</a></span>
+                        <span class="table-cell" role="cell">PNUD</span>
+                        <span class="table-cell" role="cell">28 mai 2025</span>
+                        <span class="table-cell" role="cell"><span class="app-status app-status--accepted">Retenu(e)</span></span>
+                        <span class="table-cell" role="cell"><a href="#" class="btn btn--sm btn--ghost">Voir</a></span>
+                    </div>
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- Right Column -->
+            <div class="dashboard-right-col">
+
+                <!-- Profile Completion -->
+                <div class="dashboard-card dashboard-card--sm">
+                    <h3 class="dashboard-card__title">Complétez votre profil</h3>
+                    <div class="profile-tasks">
+                        <div class="profile-task {% if user.avatar %}profile-task--done{% endif %}">
+                            <span class="task-check" aria-hidden="true">{% if user.avatar %}✓{% else %}○{% endif %}</span>
+                            <span>Photo de profil</span>
+                        </div>
+                        <div class="profile-task {% if user.bio %}profile-task--done{% endif %}">
+                            <span class="task-check" aria-hidden="true">{% if user.bio %}✓{% else %}○{% endif %}</span>
+                            <span>Présentation (bio)</span>
+                        </div>
+                        <div class="profile-task {% if user.documents.cv_file %}profile-task--done{% endif %}">
+                            <span class="task-check" aria-hidden="true">{% if user.documents.cv_file %}✓{% else %}○{% endif %}</span>
+                            <span>Uploader votre CV</span>
+                        </div>
+                        <div class="profile-task {% if user.skills.exists %}profile-task--done{% endif %}">
+                            <span class="task-check" aria-hidden="true">{% if user.skills.exists %}✓{% else %}○{% endif %}</span>
+                            <span>Ajouter vos compétences</span>
+                        </div>
+                        <div class="profile-task {% if user.linkedin_url %}profile-task--done{% endif %}">
+                            <span class="task-check" aria-hidden="true">{% if user.linkedin_url %}✓{% else %}○{% endif %}</span>
+                            <span>Lier votre LinkedIn</span>
+                        </div>
+                    </div>
+                    <div class="completion-bar" role="progressbar" aria-valuenow="{{ profile_completion|default:60 }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="completion-bar__fill" style="width: {{ profile_completion|default:60 }}%"></div>
+                    </div>
+                    <p class="completion-pct">{{ profile_completion|default:60 }}% complété</p>
+                    <a href="{% url 'accounts:profile_edit' %}" class="btn btn--outline btn--full btn--sm">Compléter mon profil</a>
+                </div>
+
+                <!-- Recommended Offers -->
+                <div class="dashboard-card dashboard-card--sm">
+                    <div class="dashboard-card__header">
+                        <h3 class="dashboard-card__title">Offres recommandées</h3>
+                        <a href="{% url 'offers:list' %}" class="card-link">Voir tout →</a>
+                    </div>
+                    <ul class="recommended-list">
+                        {% for offer in recommended_offers %}
+                        <li class="recommended-item">
+                            <div class="recommended-logo" aria-hidden="true">
+                                <span>{{ offer.company.name|slice:":2"|upper }}</span>
+                            </div>
+                            <div class="recommended-info">
+                                <a href="{% url 'offers:detail' pk=offer.pk %}" class="recommended-title">{{ offer.title|truncatechars:40 }}</a>
+                                <span class="recommended-meta">{{ offer.company.name }} · {{ offer.location }}</span>
+                            </div>
+                            <span class="offer-type offer-type--{{ offer.type }} offer-type--xs">{{ offer.get_type_display }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="recommended-item">
+                            <div class="recommended-logo" aria-hidden="true"><span>OA</span></div>
+                            <div class="recommended-info">
+                                <a href="#" class="recommended-title">Stagiaire Développeur Full-Stack</a>
+                                <span class="recommended-meta">Orange Afrique · Dakar</span>
+                            </div>
+                            <span class="offer-type offer-type--stage offer-type--xs">Stage</span>
+                        </li>
+                        <li class="recommended-item">
+                            <div class="recommended-logo recommended-logo--blue" aria-hidden="true"><span>WB</span></div>
+                            <div class="recommended-info">
+                                <a href="#" class="recommended-title">Junior Data Analyst Intern</a>
+                                <span class="recommended-meta">Banque Mondiale · Remote</span>
+                            </div>
+                            <span class="offer-type offer-type--stage offer-type--xs">Stage</span>
+                        </li>
+                        <li class="recommended-item">
+                            <div class="recommended-logo recommended-logo--green" aria-hidden="true"><span>UN</span></div>
+                            <div class="recommended-info">
+                                <a href="#" class="recommended-title">Bourse Doctorale Recherche</a>
+                                <span class="recommended-meta">PNUD · International</span>
+                            </div>
+                            <span class="offer-type offer-type--bourse offer-type--xs">Bourse</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Notifications -->
+                <div class="dashboard-card dashboard-card--sm">
+                    <div class="dashboard-card__header">
+                        <h3 class="dashboard-card__title">Notifications</h3>
+                        <button class="card-link" id="markAllReadBtn">Tout marquer lu</button>
+                    </div>
+                    <ul class="notification-list">
+                        {% for notif in notifications %}
+                        <li class="notif-item {% if not notif.read_status %}notif-item--unread{% endif %}">
+                            <span class="notif-dot" aria-hidden="true"></span>
+                            <div class="notif-content">
+                                <strong class="notif-title">{{ notif.title }}</strong>
+                                <p class="notif-message">{{ notif.message }}</p>
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="notif-item notif-item--unread">
+                            <span class="notif-dot" aria-hidden="true"></span>
+                            <div class="notif-content">
+                                <strong class="notif-title">Candidature en examen</strong>
+                                <p class="notif-message">Banque Mondiale a examiné votre candidature pour le poste Data Analyst.</p>
+                            </div>
+                        </li>
+                        <li class="notif-item">
+                            <span class="notif-dot" aria-hidden="true"></span>
+                            <div class="notif-content">
+                                <strong class="notif-title">Nouvelle offre recommandée</strong>
+                                <p class="notif-message">Une offre correspondant à vos critères vient d'être publiée.</p>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+{% endblock %}

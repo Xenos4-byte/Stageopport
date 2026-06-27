@@ -1,0 +1,602 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Accueil{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+
+<!-- ============================================================
+     HERO SECTION
+     ============================================================ -->
+<section class="hero" aria-labelledby="hero-heading">
+
+    <!-- Animated background blobs -->
+    <div class="hero__bg" aria-hidden="true">
+        <div class="blob blob--1"></div>
+        <div class="blob blob--2"></div>
+        <div class="blob blob--3"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <div class="container hero__content">
+        <div class="hero__badge animate-fade-up">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <span>+2 400 nouvelles offres ce mois</span>
+        </div>
+
+        <h1 class="hero__heading animate-fade-up animate-delay-1" id="hero-heading">
+            Décrochez votre<br />
+            <span class="text-gradient">prochaine opportunité</span><br />
+            professionnelle
+        </h1>
+
+        <p class="hero__sub animate-fade-up animate-delay-2">
+            Stages, emplois, bourses et volontariats — toutes les opportunités
+            pour étudiants, diplômés et entreprises, en un seul endroit.
+        </p>
+
+        <!-- Search Bar -->
+        <div class="hero__search animate-fade-up animate-delay-3">
+            <form class="search-bar" action="{% url 'offers:list' %}" method="GET" role="search" aria-label="Recherche d'offres">
+                <div class="search-bar__field">
+                    <svg class="search-bar__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M13.5 13.5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                    <input
+                        type="text"
+                        name="q"
+                        class="search-bar__input"
+                        placeholder="Poste, compétence, entreprise…"
+                        aria-label="Rechercher une offre"
+                        autocomplete="off"
+                    />
+                </div>
+                <div class="search-bar__divider" aria-hidden="true"></div>
+                <div class="search-bar__field">
+                    <svg class="search-bar__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M10 2C7.2 2 5 4.2 5 7c0 4 5 11 5 11s5-7 5-11c0-2.8-2.2-5-5-5z" stroke="currentColor" stroke-width="1.5"/>
+                        <circle cx="10" cy="7" r="2" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                    <input
+                        type="text"
+                        name="location"
+                        class="search-bar__input"
+                        placeholder="Ville, pays ou télétravail"
+                        aria-label="Localisation"
+                        autocomplete="off"
+                    />
+                </div>
+                <div class="search-bar__divider" aria-hidden="true"></div>
+                <div class="search-bar__field">
+                    <select name="type" class="search-bar__select" aria-label="Type d'offre">
+                        <option value="">Tous types</option>
+                        <option value="stage">Stage</option>
+                        <option value="emploi">Emploi</option>
+                        <option value="bourse">Bourse</option>
+                        <option value="volontariat">Volontariat</option>
+                        <option value="formation">Formation</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn--primary search-bar__btn">
+                    Rechercher
+                </button>
+            </form>
+
+            <!-- Popular Tags -->
+            <div class="hero__tags" aria-label="Recherches populaires">
+                <span class="tags-label">Populaire :</span>
+                <a href="{% url 'offers:list' %}?q=développeur" class="tag-chip">Développeur</a>
+                <a href="{% url 'offers:list' %}?q=marketing" class="tag-chip">Marketing</a>
+                <a href="{% url 'offers:list' %}?q=data" class="tag-chip">Data Science</a>
+                <a href="{% url 'offers:list' %}?type=bourse" class="tag-chip">Bourses ONU</a>
+                <a href="{% url 'offers:list' %}?q=finance" class="tag-chip">Finance</a>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="hero__stats animate-fade-up animate-delay-4" aria-label="Statistiques de la plateforme">
+            <div class="stat-item">
+                <span class="stat-value" data-count="12400">0</span>
+                <span class="stat-label">Offres actives</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item">
+                <span class="stat-value" data-count="3800">0</span>
+                <span class="stat-label">Entreprises partenaires</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item">
+                <span class="stat-value" data-count="52000">0</span>
+                <span class="stat-label">Candidats inscrits</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item">
+                <span class="stat-value" data-count="47">0</span>
+                <span class="stat-label">Pays représentés</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="hero__scroll" aria-hidden="true">
+        <div class="scroll-line"></div>
+        <span>Défiler</span>
+    </div>
+</section>
+
+
+<!-- ============================================================
+     CATEGORIES SECTION
+     ============================================================ -->
+<section class="section categories" aria-labelledby="categories-heading">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Explorer par catégorie</span>
+            <h2 class="section-title" id="categories-heading">Toutes vos opportunités,<br />au même endroit</h2>
+        </div>
+
+        <div class="categories__grid">
+            <!-- Stage -->
+            <a href="{% url 'offers:list' %}?type=stage" class="category-card animate-on-scroll" aria-label="Explorer les stages">
+                <div class="category-card__icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M4 20V10a2 2 0 012-2h16a2 2 0 012 2v10M2 20h24M10 8V6a2 2 0 012-2h4a2 2 0 012 2v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="category-card__content">
+                    <h3 class="category-card__title">Stages</h3>
+                    <p class="category-card__count">4 200 offres</p>
+                </div>
+                <span class="category-card__arrow" aria-hidden="true">→</span>
+            </a>
+
+            <!-- Emploi -->
+            <a href="{% url 'offers:list' %}?type=emploi" class="category-card animate-on-scroll" aria-label="Explorer les emplois">
+                <div class="category-card__icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="10" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M5 24c0-5 4-8 9-8s9 3 9 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+                <div class="category-card__content">
+                    <h3 class="category-card__title">Emplois</h3>
+                    <p class="category-card__count">5 100 offres</p>
+                </div>
+                <span class="category-card__arrow" aria-hidden="true">→</span>
+            </a>
+
+            <!-- Bourse -->
+            <a href="{% url 'offers:list' %}?type=bourse" class="category-card animate-on-scroll" aria-label="Explorer les bourses">
+                <div class="category-card__icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 4l2.5 7h7.5l-6 4.5 2.5 7L14 18.5 7.5 22.5l2.5-7L4 11h7.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="category-card__content">
+                    <h3 class="category-card__title">Bourses</h3>
+                    <p class="category-card__count">800 offres</p>
+                </div>
+                <span class="category-card__arrow" aria-hidden="true">→</span>
+            </a>
+
+            <!-- Volontariat -->
+            <a href="{% url 'offers:list' %}?type=volontariat" class="category-card animate-on-scroll" aria-label="Explorer le volontariat">
+                <div class="category-card__icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 24s-9-5.5-9-12a5 5 0 0110 0 5 5 0 0110 0c0 6.5-11 12-11 12z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="category-card__content">
+                    <h3 class="category-card__title">Volontariat</h3>
+                    <p class="category-card__count">1 300 offres</p>
+                </div>
+                <span class="category-card__arrow" aria-hidden="true">→</span>
+            </a>
+
+            <!-- Formation -->
+            <a href="{% url 'offers:list' %}?type=formation" class="category-card animate-on-scroll" aria-label="Explorer les formations">
+                <div class="category-card__icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M4 8l10-4 10 4-10 4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 8v8M24 8v8M14 12v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+                <div class="category-card__content">
+                    <h3 class="category-card__title">Formations</h3>
+                    <p class="category-card__count">600 offres</p>
+                </div>
+                <span class="category-card__arrow" aria-hidden="true">→</span>
+            </a>
+
+            <!-- ONG / Institutions -->
+            <a href="{% url 'offers:list' %}?type=ong" class="category-card animate-on-scroll" aria-label="Explorer les offres ONG">
+                <div class="category-card__icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="10" stroke="currentColor" stroke-width="1.8"/><path d="M4 14h20M14 4a16 16 0 010 20M14 4a16 16 0 000 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+                <div class="category-card__content">
+                    <h3 class="category-card__title">ONG & Institutions</h3>
+                    <p class="category-card__count">400 offres</p>
+                </div>
+                <span class="category-card__arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================
+     FEATURED OFFERS SECTION
+     ============================================================ -->
+<section class="section featured-offers" aria-labelledby="featured-heading">
+    <div class="container">
+        <div class="section-header section-header--spaced">
+            <div>
+                <span class="section-eyebrow">Sélection du moment</span>
+                <h2 class="section-title" id="featured-heading">Offres à la une</h2>
+            </div>
+            <a href="{% url 'offers:list' %}" class="btn btn--outline">Voir toutes les offres</a>
+        </div>
+
+        <div class="offers-grid">
+            <!-- Offer Card 1 -->
+            <article class="offer-card offer-card--featured animate-on-scroll" aria-labelledby="offer-1-title">
+                <div class="offer-card__header">
+                    <div class="company-logo" aria-hidden="true">
+                        <span>OA</span>
+                    </div>
+                    <div class="offer-card__meta">
+                        <span class="offer-type offer-type--stage">Stage</span>
+                        <span class="offer-hot" aria-label="Offre très demandée">🔥 Populaire</span>
+                    </div>
+                </div>
+                <h3 class="offer-card__title" id="offer-1-title">
+                    <a href="{% url 'offers:detail' pk=1 %}">Stagiaire Développeur Full-Stack</a>
+                </h3>
+                <p class="offer-card__company">Orange Afrique</p>
+                <div class="offer-card__details">
+                    <span class="offer-detail">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1C4.8 1 3 2.8 3 5c0 3 4 8 4 8s4-5 4-8c0-2.2-1.8-4-4-4z" stroke="currentColor" stroke-width="1.3"/><circle cx="7" cy="5" r="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
+                        Dakar, Sénégal
+                    </span>
+                    <span class="offer-detail">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M7 4v3l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                        6 mois
+                    </span>
+                    <span class="offer-detail">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="2" y="3" width="10" height="8" rx="1" stroke="currentColor" stroke-width="1.3"/><path d="M5 3V2M9 3V2M2 6h10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                        Expire le 15 juil.
+                    </span>
+                </div>
+                <div class="offer-card__tags">
+                    <span class="skill-tag">React</span>
+                    <span class="skill-tag">Python</span>
+                    <span class="skill-tag">PostgreSQL</span>
+                </div>
+                <div class="offer-card__footer">
+                    <span class="offer-salary">150 000 – 250 000 FCFA</span>
+                    <div class="offer-card__actions">
+                        <button class="btn-icon btn-favorite" aria-label="Ajouter aux favoris" data-offer-id="1">
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 14.5s-7-4-7-9a4 4 0 018 0 4 4 0 018 0c0 5-9 9-9 9z" stroke="currentColor" stroke-width="1.5"/></svg>
+                        </button>
+                        <a href="{% url 'offers:detail' pk=1 %}" class="btn btn--sm btn--primary">Postuler</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Offer Card 2 -->
+            <article class="offer-card animate-on-scroll" aria-labelledby="offer-2-title">
+                <div class="offer-card__header">
+                    <div class="company-logo company-logo--green" aria-hidden="true"><span>UN</span></div>
+                    <div class="offer-card__meta">
+                        <span class="offer-type offer-type--bourse">Bourse</span>
+                    </div>
+                </div>
+                <h3 class="offer-card__title" id="offer-2-title">
+                    <a href="{% url 'offers:detail' pk=2 %}">Bourse de Recherche Doctorale – Sciences du Climat</a>
+                </h3>
+                <p class="offer-card__company">PNUD / Nations Unies</p>
+                <div class="offer-card__details">
+                    <span class="offer-detail">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M4 7h6M7 4v6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                        International / Télétravail
+                    </span>
+                    <span class="offer-detail">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M7 4v3l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                        36 mois
+                    </span>
+                </div>
+                <div class="offer-card__tags">
+                    <span class="skill-tag">Climatologie</span>
+                    <span class="skill-tag">Recherche</span>
+                    <span class="skill-tag">Doctorat</span>
+                </div>
+                <div class="offer-card__footer">
+                    <span class="offer-salary">Couverture complète</span>
+                    <div class="offer-card__actions">
+                        <button class="btn-icon btn-favorite" aria-label="Ajouter aux favoris" data-offer-id="2">
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 14.5s-7-4-7-9a4 4 0 018 0 4 4 0 018 0c0 5-9 9-9 9z" stroke="currentColor" stroke-width="1.5"/></svg>
+                        </button>
+                        <a href="{% url 'offers:detail' pk=2 %}" class="btn btn--sm btn--primary">Voir détails</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Offer Card 3 -->
+            <article class="offer-card animate-on-scroll" aria-labelledby="offer-3-title">
+                <div class="offer-card__header">
+                    <div class="company-logo company-logo--purple" aria-hidden="true"><span>EY</span></div>
+                    <div class="offer-card__meta">
+                        <span class="offer-type offer-type--emploi">Emploi</span>
+                    </div>
+                </div>
+                <h3 class="offer-card__title" id="offer-3-title">
+                    <a href="{% url 'offers:detail' pk=3 %}">Analyste Financier Junior</a>
+                </h3>
+                <p class="offer-card__company">Ernst & Young Afrique</p>
+                <div class="offer-card__details">
+                    <span class="offer-detail">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1C4.8 1 3 2.8 3 5c0 3 4 8 4 8s4-5 4-8c0-2.2-1.8-4-4-4z" stroke="currentColor" stroke-width="1.3"/></svg>
+                        Abidjan, Côte d'Ivoire
+                    </span>
+                    <span class="offer-detail">CDI</span>
+                </div>
+                <div class="offer-card__tags">
+                    <span class="skill-tag">Finance</span>
+                    <span class="skill-tag">Excel</span>
+                    <span class="skill-tag">Audit</span>
+                </div>
+                <div class="offer-card__footer">
+                    <span class="offer-salary">À négocier</span>
+                    <div class="offer-card__actions">
+                        <button class="btn-icon btn-favorite" aria-label="Ajouter aux favoris" data-offer-id="3">
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 14.5s-7-4-7-9a4 4 0 018 0 4 4 0 018 0c0 5-9 9-9 9z" stroke="currentColor" stroke-width="1.5"/></svg>
+                        </button>
+                        <a href="{% url 'offers:detail' pk=3 %}" class="btn btn--sm btn--primary">Postuler</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Offer Card 4 -->
+            <article class="offer-card animate-on-scroll" aria-labelledby="offer-4-title">
+                <div class="offer-card__header">
+                    <div class="company-logo company-logo--teal" aria-hidden="true"><span>CR</span></div>
+                    <div class="offer-card__meta">
+                        <span class="offer-type offer-type--volontariat">Volontariat</span>
+                    </div>
+                </div>
+                <h3 class="offer-card__title" id="offer-4-title">
+                    <a href="{% url 'offers:detail' pk=4 %}">Coordinateur Programme Éducation</a>
+                </h3>
+                <p class="offer-card__company">Croix-Rouge Sénégal</p>
+                <div class="offer-card__details">
+                    <span class="offer-detail">Thiès, Sénégal</span>
+                    <span class="offer-detail">12 mois</span>
+                </div>
+                <div class="offer-card__tags">
+                    <span class="skill-tag">Coordination</span>
+                    <span class="skill-tag">Terrain</span>
+                </div>
+                <div class="offer-card__footer">
+                    <span class="offer-salary">Indemnité + logement</span>
+                    <div class="offer-card__actions">
+                        <button class="btn-icon btn-favorite" aria-label="Ajouter aux favoris" data-offer-id="4">
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 14.5s-7-4-7-9a4 4 0 018 0 4 4 0 018 0c0 5-9 9-9 9z" stroke="currentColor" stroke-width="1.5"/></svg>
+                        </button>
+                        <a href="{% url 'offers:detail' pk=4 %}" class="btn btn--sm btn--primary">Voir détails</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Offer Card 5 -->
+            <article class="offer-card animate-on-scroll" aria-labelledby="offer-5-title">
+                <div class="offer-card__header">
+                    <div class="company-logo company-logo--orange" aria-hidden="true"><span>WB</span></div>
+                    <div class="offer-card__meta">
+                        <span class="offer-type offer-type--stage">Stage</span>
+                        <span class="offer-hot">🌟 New</span>
+                    </div>
+                </div>
+                <h3 class="offer-card__title" id="offer-5-title">
+                    <a href="{% url 'offers:detail' pk=5 %}">Junior Data Analyst Intern</a>
+                </h3>
+                <p class="offer-card__company">Banque Mondiale</p>
+                <div class="offer-card__details">
+                    <span class="offer-detail">Washington / Remote</span>
+                    <span class="offer-detail">3 mois</span>
+                </div>
+                <div class="offer-card__tags">
+                    <span class="skill-tag">Python</span>
+                    <span class="skill-tag">Tableau</span>
+                    <span class="skill-tag">SQL</span>
+                </div>
+                <div class="offer-card__footer">
+                    <span class="offer-salary">$3 500 / mois</span>
+                    <div class="offer-card__actions">
+                        <button class="btn-icon btn-favorite" aria-label="Ajouter aux favoris" data-offer-id="5">
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 14.5s-7-4-7-9a4 4 0 018 0 4 4 0 018 0c0 5-9 9-9 9z" stroke="currentColor" stroke-width="1.5"/></svg>
+                        </button>
+                        <a href="{% url 'offers:detail' pk=5 %}" class="btn btn--sm btn--primary">Postuler</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Offer Card 6 -->
+            <article class="offer-card animate-on-scroll" aria-labelledby="offer-6-title">
+                <div class="offer-card__header">
+                    <div class="company-logo company-logo--red" aria-hidden="true"><span>AF</span></div>
+                    <div class="offer-card__meta">
+                        <span class="offer-type offer-type--formation">Formation</span>
+                    </div>
+                </div>
+                <h3 class="offer-card__title" id="offer-6-title">
+                    <a href="{% url 'offers:detail' pk=6 %}">Programme Leaders Africains – MBA Exécutif</a>
+                </h3>
+                <p class="offer-card__company">African Leadership University</p>
+                <div class="offer-card__details">
+                    <span class="offer-detail">Maurice / Hybride</span>
+                    <span class="offer-detail">18 mois</span>
+                </div>
+                <div class="offer-card__tags">
+                    <span class="skill-tag">Leadership</span>
+                    <span class="skill-tag">Management</span>
+                </div>
+                <div class="offer-card__footer">
+                    <span class="offer-salary">Bourse partielle disponible</span>
+                    <div class="offer-card__actions">
+                        <button class="btn-icon btn-favorite" aria-label="Ajouter aux favoris" data-offer-id="6">
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 14.5s-7-4-7-9a4 4 0 018 0 4 4 0 018 0c0 5-9 9-9 9z" stroke="currentColor" stroke-width="1.5"/></svg>
+                        </button>
+                        <a href="{% url 'offers:detail' pk=6 %}" class="btn btn--sm btn--primary">Voir détails</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================
+     HOW IT WORKS SECTION
+     ============================================================ -->
+<section class="section how-it-works" aria-labelledby="how-heading">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Simple et rapide</span>
+            <h2 class="section-title" id="how-heading">Postulez en 3 étapes</h2>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step animate-on-scroll">
+                <div class="step__number" aria-hidden="true">01</div>
+                <div class="step__icon" aria-hidden="true">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="10" r="5" stroke="currentColor" stroke-width="2"/><path d="M6 28c0-6 4.5-10 10-10s10 4 10 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+                <h3 class="step__title">Créez votre profil</h3>
+                <p class="step__desc">Inscrivez-vous en quelques secondes et complétez votre profil avec vos compétences, expériences et documents.</p>
+            </div>
+            <div class="step__connector" aria-hidden="true"></div>
+            <div class="step animate-on-scroll">
+                <div class="step__number" aria-hidden="true">02</div>
+                <div class="step__icon" aria-hidden="true">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="14" cy="14" r="8" stroke="currentColor" stroke-width="2"/><path d="M20 20l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+                <h3 class="step__title">Trouvez l'offre idéale</h3>
+                <p class="step__desc">Utilisez nos filtres avancés pour trouver les opportunités qui correspondent à votre profil et vos ambitions.</p>
+            </div>
+            <div class="step__connector" aria-hidden="true"></div>
+            <div class="step animate-on-scroll">
+                <div class="step__number" aria-hidden="true">03</div>
+                <div class="step__icon" aria-hidden="true">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M8 16l6 6 10-12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="2"/></svg>
+                </div>
+                <h3 class="step__title">Postulez en un clic</h3>
+                <p class="step__desc">Envoyez votre candidature directement depuis la plateforme avec votre CV et lettre de motivation préenregistrés.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================
+     TRUSTED COMPANIES SECTION
+     ============================================================ -->
+<section class="section companies-logos" aria-labelledby="companies-heading">
+    <div class="container">
+        <p class="companies-logos__label" id="companies-heading">Ils font confiance à StageOpport</p>
+        <div class="logos-track" aria-hidden="true" role="presentation">
+            <div class="logos-track__inner">
+                <!-- Duplicated for infinite scroll illusion -->
+                <span class="logo-item">PNUD</span>
+<span class="logo-item">Orange</span>
+<span class="logo-item">EY</span>
+<span class="logo-item">Banque Mondiale</span>
+<span class="logo-item">ALU</span>
+<span class="logo-item">MTN</span>
+<span class="logo-item">Total Energies</span>
+<span class="logo-item">BNP Paribas</span>
+<span class="logo-item">UNESCO</span>
+<span class="logo-item">Deloitte</span>
+<span class="logo-item">UNICEF</span>
+<span class="logo-item">Société Générale</span>
+<span class="logo-item">PNUD</span>
+<span class="logo-item">Orange</span>
+<span class="logo-item">EY</span>
+<span class="logo-item">Banque Mondiale</span>
+<span class="logo-item">ALU</span>
+<span class="logo-item">MTN</span>
+<span class="logo-item">Total Energies</span>
+<span class="logo-item">BNP Paribas</span>
+<span class="logo-item">UNESCO</span>
+<span class="logo-item">Deloitte</span>
+<span class="logo-item">UNICEF</span>
+<span class="logo-item">Société Générale</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================
+     TESTIMONIALS SECTION
+     ============================================================ -->
+<section class="section testimonials" aria-labelledby="testimonials-heading">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Ils ont réussi</span>
+            <h2 class="section-title" id="testimonials-heading">Ce que disent nos utilisateurs</h2>
+        </div>
+
+        <div class="testimonials__grid">
+            <blockquote class="testimonial-card animate-on-scroll">
+                <div class="testimonial-card__rating" aria-label="5 étoiles">★★★★★</div>
+                <p class="testimonial-card__text">« Grâce à StageOpport, j'ai décroché mon stage à la Banque Mondiale en moins de deux semaines. L'interface est intuitive et les offres sont vraiment de qualité. »</p>
+                <footer class="testimonial-card__author">
+                    <div class="author-avatar" aria-hidden="true">AM</div>
+                    <div>
+                        <strong class="author-name">Aminata M.</strong>
+                        <span class="author-role">Étudiante en Finance, UCAD</span>
+                    </div>
+                </footer>
+            </blockquote>
+
+            <blockquote class="testimonial-card animate-on-scroll">
+                <div class="testimonial-card__rating" aria-label="5 étoiles">★★★★★</div>
+                <p class="testimonial-card__text">« En tant que recruteur, cette plateforme nous fait gagner un temps considérable. Les profils sont bien qualifiés et le système de gestion des candidatures est excellent. »</p>
+                <footer class="testimonial-card__author">
+                    <div class="author-avatar author-avatar--blue" aria-hidden="true">DT</div>
+                    <div>
+                        <strong class="author-name">David T.</strong>
+                        <span class="author-role">DRH, Orange Sénégal</span>
+                    </div>
+                </footer>
+            </blockquote>
+
+            <blockquote class="testimonial-card animate-on-scroll">
+                <div class="testimonial-card__rating" aria-label="5 étoiles">★★★★★</div>
+                <p class="testimonial-card__text">« La bourse que j'ai trouvée ici a changé ma vie. J'étudie désormais en Europe grâce à StageOpport. Je recommande à tous les jeunes Africains de s'inscrire ! »</p>
+                <footer class="testimonial-card__author">
+                    <div class="author-avatar author-avatar--green" aria-hidden="true">KC</div>
+                    <div>
+                        <strong class="author-name">Koffi C.</strong>
+                        <span class="author-role">Doctorant en Ingénierie, Togo</span>
+                    </div>
+                </footer>
+            </blockquote>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================
+     CTA SECTION
+     ============================================================ -->
+<section class="section cta-section" aria-labelledby="cta-heading">
+    <div class="container">
+        <div class="cta-block animate-on-scroll">
+            <div class="cta-block__bg" aria-hidden="true">
+                <div class="blob blob--cta-1"></div>
+                <div class="blob blob--cta-2"></div>
+            </div>
+            <div class="cta-block__content">
+                <h2 class="cta-block__title" id="cta-heading">Prêt à saisir votre chance ?</h2>
+                <p class="cta-block__sub">Rejoignez plus de 52 000 candidats qui font confiance à StageOpport pour trouver leur prochaine opportunité.</p>
+                <div class="cta-block__actions">
+                    <a href="{% url 'accounts:register' %}" class="btn btn--primary btn--lg">Créer un compte gratuit</a>
+                    <a href="{% url 'offers:list' %}" class="btn btn--ghost-white btn--lg">Explorer les offres</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

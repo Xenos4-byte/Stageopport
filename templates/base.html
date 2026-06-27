@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}StageOpport{% endblock %} | Opportunités Professionnelles</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/main.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}" />
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+    <!-- Curseur personnalisé -->
+    <div id="cursor-dot" aria-hidden="true"></div>
+    <div id="cursor-glow" aria-hidden="true"></div>
+
+    <!-- ===== NAVBAR ===== -->
+    <header class="navbar" id="navbar">
+        <div class="container navbar__inner">
+
+            <!-- Logo -->
+            <a href="{% url 'offers:home' %}" class="navbar__logo" aria-label="StageOpport accueil">
+                <span class="logo-icon" aria-hidden="true">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#logo-grad)"/>
+                        <path d="M8 22 L16 10 L24 22" stroke="#EDF4FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="16" cy="10" r="2.5" fill="#7AB8F5"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="0" y1="0" x2="32" y2="32">
+                                <stop stop-color="#1E3A5F"/>
+                                <stop offset="1" stop-color="#2D7DD2"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </span>
+                <span class="logo-text">Stage<strong>Opport</strong></span>
+            </a>
+
+            <!-- Liens Desktop -->
+            <nav class="navbar__links" aria-label="Navigation principale">
+                <a href="{% url 'offers:list' %}" class="nav-link">Offres</a>
+                <a href="{% url 'offers:list' %}?type=stage" class="nav-link">Stages</a>
+                <a href="{% url 'offers:list' %}?type=emploi" class="nav-link">Emplois</a>
+                <a href="{% url 'offers:list' %}?type=bourse" class="nav-link">Bourses</a>
+                <a href="{% url 'offers:list' %}?type=volontariat" class="nav-link">Volontariat</a>
+            </nav>
+
+            <!-- Actions -->
+            <div class="navbar__actions">
+                {% if user.is_authenticated %}
+                <div class="user-menu" id="userMenu">
+                    <button class="user-menu__trigger btn-ghost" id="userMenuBtn" aria-haspopup="true" aria-expanded="false">
+                        <span class="user-avatar" aria-hidden="true">
+                            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                        </span>
+                        <span class="user-name">{{ user.first_name }}</span>
+                        <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                    <div class="user-menu__dropdown" role="menu">
+                        <a href="{% url 'dashboard:home' %}" class="dropdown-item" role="menuitem">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+                            Tableau de bord
+                        </a>
+                        <a href="{% url 'accounts:profile' %}" class="dropdown-item" role="menuitem">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 13c0-3 2.7-5 6-5s6 2 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                            Mon profil
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{% url 'accounts:logout' %}" class="dropdown-item dropdown-item--danger" role="menuitem">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 14H3a1 1 0 01-1-1V3a1 1 0 011-1h3M10 11l3-3-3-3M13 8H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            Déconnexion
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Formulaire logout caché -->
+                
+                        <div class="user-menu__dropdown" role="menu">
+                            <a href="{% url 'dashboard:home' %}" class="dropdown-item" role="menuitem">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+                                Tableau de bord
+                            </a>
+                            <a href="{% url 'accounts:profile' %}" class="dropdown-item" role="menuitem">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 13c0-3 2.7-5 6-5s6 2 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                Mon profil
+                            </a>
+                            {% if user.role == 'admin' %}
+                            <a href="{% url 'dashboard:admin' %}" class="dropdown-item" role="menuitem">
+                                Administration
+                            </a>
+                            {% endif %}
+                            <div class="dropdown-divider"></div>
+                            <a href="{% url 'accounts:logout' %}" class="dropdown-item dropdown-item--danger" role="menuitem">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 14H3a1 1 0 01-1-1V3a1 1 0 011-1h3M10 11l3-3-3-3M13 8H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                Déconnexion
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn--ghost">Connexion</a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn--primary">S'inscrire</a>
+                {% endif %}
+            </div>
+
+            <!-- Hamburger mobile -->
+            <button class="navbar__hamburger" id="hamburgerBtn" aria-label="Ouvrir le menu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+            <nav class="mobile-menu__links">
+                <a href="{% url 'offers:list' %}" class="mobile-nav-link">Toutes les offres</a>
+                <a href="{% url 'offers:list' %}?type=stage" class="mobile-nav-link">Stages</a>
+                <a href="{% url 'offers:list' %}?type=emploi" class="mobile-nav-link">Emplois</a>
+                <a href="{% url 'offers:list' %}?type=bourse" class="mobile-nav-link">Bourses</a>
+                <a href="{% url 'offers:list' %}?type=volontariat" class="mobile-nav-link">Volontariat</a>
+            </nav>
+            <div class="mobile-menu__auth">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard:home' %}" class="btn btn--ghost btn--full">Tableau de bord</a>
+                    <a href="{% url 'accounts:logout' %}" class="btn btn--outline btn--full">Déconnexion</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn--ghost btn--full">Connexion</a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn--primary btn--full">S'inscrire</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== Messages Django (Toasts) ===== -->
+    {% if messages %}
+    <div class="toast-container" id="toastContainer" aria-live="polite">
+        {% for message in messages %}
+        <div class="toast toast--{{ message.tags }}" role="alert">
+            <span class="toast__icon" aria-hidden="true">
+                {% if message.tags == 'success' %}✓{% elif message.tags == 'error' %}✕{% elif message.tags == 'warning' %}⚠{% else %}ℹ{% endif %}
+            </span>
+            <p class="toast__message">{{ message }}</p>
+            <button class="toast__close" aria-label="Fermer">✕</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ===== Contenu principal ===== -->
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="container footer__inner">
+            <div class="footer__brand">
+                <a href="{% url 'offers:home' %}" class="navbar__logo footer__logo">
+                    <span class="logo-icon" aria-hidden="true">
+                        <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+                            <rect width="32" height="32" rx="8" fill="url(#logo-grad-f)"/>
+                            <path d="M8 22 L16 10 L24 22" stroke="#EDF4FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="16" cy="10" r="2.5" fill="#7AB8F5"/>
+                            <defs><linearGradient id="logo-grad-f" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#1E3A5F"/><stop offset="1" stop-color="#2D7DD2"/></linearGradient></defs>
+                        </svg>
+                    </span>
+                    <span class="logo-text">Stage<strong>Opport</strong></span>
+                </a>
+                <p class="footer__tagline">La plateforme des opportunités professionnelles en Afrique et dans le monde.</p>
+            </div>
+
+            <div class="footer__links">
+                <div class="footer__col">
+                    <h4 class="footer__col-title">Opportunités</h4>
+                    <ul>
+                        <li><a href="{% url 'offers:list' %}?type=stage">Stages</a></li>
+                        <li><a href="{% url 'offers:list' %}?type=emploi">Emplois</a></li>
+                        <li><a href="{% url 'offers:list' %}?type=bourse">Bourses</a></li>
+                        <li><a href="{% url 'offers:list' %}?type=volontariat">Volontariat</a></li>
+                        <li><a href="{% url 'offers:list' %}?type=formation">Formations</a></li>
+                    </ul>
+                </div>
+                <div class="footer__col">
+                    <h4 class="footer__col-title">Plateforme</h4>
+                    <ul>
+                        <li><a href="{% url 'offers:home' %}">À propos</a></li>
+                        <li><a href="{% url 'offers:list' %}">Toutes les offres</a></li>
+                        <li><a href="{% url 'accounts:register' %}">Créer un compte</a></li>
+                        <li><a href="{% url 'accounts:login' %}">Connexion</a></li>
+                    </ul>
+                </div>
+                <div class="footer__col">
+                    <h4 class="footer__col-title">Légal</h4>
+                    <ul>
+                        <li><a href="#">Conditions d'utilisation</a></li>
+                        <li><a href="#">Confidentialité</a></li>
+                        <li><a href="#">Cookies</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer__newsletter">
+                <h4 class="footer__col-title">Restez informé</h4>
+                <p>Recevez les meilleures offres chaque semaine.</p>
+                <form class="newsletter-form" action="#" method="post">
+                    {% csrf_token %}
+                    <input type="email" name="email" class="newsletter-input" placeholder="votre@email.com" />
+                    <button type="submit" class="btn btn--primary">S'abonner</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="footer__bottom">
+            <div class="container footer__bottom-inner">
+                <p>&copy; {% now "Y" %} StageOpport. Tous droits réservés.</p>
+                <div class="footer__socials">
+                    <a href="#" aria-label="LinkedIn" class="social-link">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+                    </a>
+                    <a href="#" aria-label="Twitter" class="social-link">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== Scripts ===== -->
+    {% load static %}
+    <script src="{% static 'js/cursor.js' %}" defer></script>
+    <script src="{% static 'js/animations.js' %}" defer></script>
+    <script src="{% static 'js/main.js' %}" defer></script>
+    {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

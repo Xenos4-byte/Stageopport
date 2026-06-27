@@ -1,0 +1,507 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ offer.title|default:"Détail de l'offre" }}{% endblock %}
+{% block body_class %}page-offer-detail{% endblock %}
+
+{% block content %}
+
+<!-- ============================================================
+     OFFER DETAIL HERO
+     ============================================================ -->
+<section class="offer-hero">
+    <div class="offer-hero__bg" aria-hidden="true">
+        <div class="blob blob--sm blob--1"></div>
+        <div class="grid-overlay"></div>
+    </div>
+    <div class="container offer-hero__inner">
+
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{% url 'offers:home' %}">Accueil</a>
+            <span aria-hidden="true">›</span>
+            <a href="{% url 'offers:list' %}">Offres</a>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">{{ offer.title|default:"Détail" }}</span>
+        </nav>
+
+        <div class="offer-hero__content">
+            <!-- Company Logo -->
+            <div class="offer-hero__logo" aria-hidden="true">
+                {% if offer.company.logo %}
+                    <img src="{{ offer.company.logo.url }}" alt="{{ offer.company.name }}" />
+                {% else %}
+                    <span>{{ offer.company.name|slice:":2"|upper|default:"OE" }}</span>
+                {% endif %}
+            </div>
+
+            <div class="offer-hero__info">
+                <div class="offer-hero__badges">
+                    <span class="offer-type offer-type--{{ offer.type|default:'stage' }} offer-type--lg">
+                        {{ offer.get_type_display|default:"Stage" }}
+                    </span>
+                    {% if offer.is_urgent %}
+                    <span class="badge badge--urgent">⏰ Urgent – expire bientôt</span>
+                    {% endif %}
+                    {% if offer.is_popular %}
+                    <span class="badge badge--popular">🔥 Très demandé</span>
+                    {% endif %}
+                </div>
+
+                <h1 class="offer-hero__title">{{ offer.title|default:"Stagiaire Développeur Full-Stack" }}</h1>
+                <p class="offer-hero__company">
+                    <a href="#company-section" class="company-link">
+                        {{ offer.company.name|default:"Orange Afrique" }}
+                    </a>
+                </p>
+
+                <div class="offer-hero__meta">
+                    <span class="offer-meta-item">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1C5.8 1 4 2.8 4 5c0 4 4 10 4 10s4-6 4-10c0-2.2-1.8-4-4-4z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="5" r="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
+                        {{ offer.location|default:"Dakar, Sénégal" }}
+                    </span>
+                    <span class="offer-meta-item">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                        Durée : {{ offer.duration|default:"6 mois" }}
+                    </span>
+                    {% if offer.salary %}
+                    <span class="offer-meta-item">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1" y="4" width="14" height="9" rx="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8.5" r="2" stroke="currentColor" stroke-width="1.3"/></svg>
+                        {{ offer.salary }}
+                    </span>
+                    {% endif %}
+                    <span class="offer-meta-item {% if offer.is_urgent %}offer-meta-item--urgent{% endif %}">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1.3"/><path d="M5 3V1M11 3V1M2 7h12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                        Expire le {{ offer.deadline|date:"d F Y"|default:"15 juillet 2025" }}
+                    </span>
+                    <span class="offer-meta-item">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3H4a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1V8M8 3l5 5M8 3v5h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Publiée {{ offer.created_at|timesince|default:"il y a 2 jours" }}
+                    </span>
+                    <span class="offer-meta-item">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                        {{ offer.views_count|default:"248" }} vues
+                    </span>
+                </div>
+            </div>
+
+            <!-- CTA Block (hero) -->
+            <div class="offer-hero__cta">
+                {% if user.is_authenticated %}
+                    {% if has_applied %}
+                    <div class="applied-badge" role="status">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#22c55e" opacity=".2"/><path d="M6 10l3 3 5-6" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Vous avez déjà postulé
+                    </div>
+                    {% else %}
+                    <a href="#apply-section" class="btn btn--primary btn--lg btn--full">
+                        Postuler maintenant
+                    </a>
+                    {% endif %}
+                    <button
+                        class="btn btn--outline btn--full btn-favorite-lg {% if is_favorite %}btn-favorite-lg--active{% endif %}"
+                        data-offer-id="{{ offer.pk }}"
+                        aria-label="{% if is_favorite %}Retirer des favoris{% else %}Sauvegarder l'offre{% endif %}"
+                    >
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 14.5s-7-4-7-9a4 4 0 018 0 4 4 0 018 0c0 5-9 9-9 9z" stroke="currentColor" stroke-width="1.5"/></svg>
+                        {% if is_favorite %}Sauvegardé{% else %}Sauvegarder{% endif %}
+                    </button>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn--primary btn--lg btn--full">
+                        Postuler maintenant
+                    </a>
+                    <p class="auth-hint">
+                        <a href="{% url 'accounts:login' %}">Connectez-vous</a> pour postuler ou sauvegarder cette offre.
+                    </p>
+                {% endif %}
+
+                <!-- Share -->
+                <div class="share-block">
+                    <span class="share-label">Partager :</span>
+                    <button class="btn-icon share-btn" data-platform="linkedin" aria-label="Partager sur LinkedIn">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13.2 0H2.8C1.26 0 0 1.26 0 2.8v10.4C0 14.74 1.26 16 2.8 16h10.4c1.54 0 2.8-1.26 2.8-2.8V2.8C16 1.26 14.74 0 13.2 0zM5.4 13.3H2.7V6.75H5.4V13.3zM4.05 5.58a1.575 1.575 0 110-3.15 1.575 1.575 0 010 3.15zM13.3 13.3h-2.7v-4.18c0-.99-.02-2.27-1.39-2.27-1.39 0-1.6 1.08-1.6 2.2V13.3H6.93V6.75h2.59v1.17h.04c.36-.69 1.24-1.4 2.56-1.4 2.74 0 3.24 1.8 3.24 4.14V13.3z" fill="currentColor"/></svg>
+                    </button>
+                    <button class="btn-icon share-btn" data-platform="twitter" aria-label="Partager sur X/Twitter">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M12.16 1.5h2.2L9.72 7.16 15.2 14.5H11l-3.3-4.32L3.73 14.5H1.52l5.02-5.74L1.1 1.5h4.32l2.98 3.94zm-.77 11.72h1.22L4.74 2.75H3.42z" fill="currentColor"/></svg>
+                    </button>
+                    <button class="btn-icon share-btn" data-platform="copy" aria-label="Copier le lien">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M9 1H3a1 1 0 00-1 1v10h1M5 4h8a1 1 0 011 1v9a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================
+     OFFER BODY
+     ============================================================ -->
+<div class="container offer-body">
+
+    <!-- ===== LEFT: Description ===== -->
+    <article class="offer-content">
+
+        <!-- Navigation tabs (sticky) -->
+        <nav class="offer-tabs" aria-label="Sections de l'offre">
+            <a href="#description" class="offer-tab offer-tab--active">Description</a>
+            <a href="#requirements" class="offer-tab">Prérequis</a>
+            <a href="#benefits" class="offer-tab">Avantages</a>
+            <a href="#company-section" class="offer-tab">Entreprise</a>
+            {% if user.is_authenticated and not has_applied %}
+            <a href="#apply-section" class="offer-tab offer-tab--cta">Postuler</a>
+            {% endif %}
+        </nav>
+
+        <!-- Description -->
+        <section class="offer-section" id="description" aria-labelledby="desc-heading">
+            <h2 class="offer-section__title" id="desc-heading">Description du poste</h2>
+            <div class="offer-rich-text">
+                {% if offer.description %}
+                    {{ offer.description|safe }}
+                {% else %}
+                <p>Nous recherchons un(e) <strong>Stagiaire Développeur Full-Stack</strong> motivé(e) pour rejoindre notre équipe technique et contribuer au développement de nos applications web et mobiles.</p>
+                <p>Au sein de l'équipe Digital d'Orange Afrique, vous travaillerez sur des projets à fort impact social et technologique, en collaboration avec des ingénieurs seniors et des équipes produit.</p>
+                <h3>Vos missions principales</h3>
+                <ul>
+                    <li>Développer et maintenir des fonctionnalités front-end en React et back-end en Python/Django</li>
+                    <li>Participer à la conception et à l'architecture des solutions</li>
+                    <li>Rédiger des tests unitaires et d'intégration</li>
+                    <li>Collaborer avec les équipes UX/UI pour implémenter des interfaces utilisateur modernes</li>
+                    <li>Participer aux code reviews et réunions techniques</li>
+                    <li>Documenter le code et les processus techniques</li>
+                </ul>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Requirements -->
+        <section class="offer-section" id="requirements" aria-labelledby="req-heading">
+            <h2 class="offer-section__title" id="req-heading">Prérequis & Compétences</h2>
+            <div class="offer-rich-text">
+                {% if offer.requirements %}
+                    {{ offer.requirements|safe }}
+                {% else %}
+                <h3>Profil recherché</h3>
+                <ul>
+                    <li>Étudiant(e) en informatique, génie logiciel ou équivalent (Bac+3 à Bac+5)</li>
+                    <li>Maîtrise de <strong>React.js</strong> et des fondamentaux du JavaScript (ES6+)</li>
+                    <li>Connaissance de <strong>Python</strong> et d'un framework web (Django, Flask)</li>
+                    <li>Notions de bases de données relationnelles (PostgreSQL, MySQL)</li>
+                    <li>Familiarité avec Git et les workflows de développement collaboratif</li>
+                    <li>Bonne maîtrise du français ; l'anglais est un plus</li>
+                </ul>
+                <h3>Qualités appréciées</h3>
+                <ul>
+                    <li>Curiosité intellectuelle et envie d'apprendre</li>
+                    <li>Autonomie et sens des responsabilités</li>
+                    <li>Esprit d'équipe et bonnes capacités de communication</li>
+                </ul>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Benefits -->
+        <section class="offer-section" id="benefits" aria-labelledby="ben-heading">
+            <h2 class="offer-section__title" id="ben-heading">Ce que nous offrons</h2>
+            <div class="benefits-grid">
+                <div class="benefit-item">
+                    <span class="benefit-item__icon" aria-hidden="true">💰</span>
+                    <div>
+                        <strong>Gratification</strong>
+                        <span>150 000 – 250 000 FCFA / mois</span>
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <span class="benefit-item__icon" aria-hidden="true">📚</span>
+                    <div>
+                        <strong>Formation continue</strong>
+                        <span>Accès à des formations et certifications</span>
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <span class="benefit-item__icon" aria-hidden="true">🏡</span>
+                    <div>
+                        <strong>Télétravail partiel</strong>
+                        <span>2 jours / semaine possible</span>
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <span class="benefit-item__icon" aria-hidden="true">🤝</span>
+                    <div>
+                        <strong>Mentorat</strong>
+                        <span>Encadrement par un ingénieur senior</span>
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <span class="benefit-item__icon" aria-hidden="true">🎯</span>
+                    <div>
+                        <strong>Expérience valorisante</strong>
+                        <span>Projets à impact réel en production</span>
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <span class="benefit-item__icon" aria-hidden="true">📄</span>
+                    <div>
+                        <strong>Lettre de recommandation</strong>
+                        <span>En fin de stage selon performance</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Company Info -->
+        <section class="offer-section" id="company-section" aria-labelledby="comp-heading">
+            <h2 class="offer-section__title" id="comp-heading">À propos de l'entreprise</h2>
+            <div class="company-card-full">
+                <div class="company-card-full__header">
+                    <div class="company-logo company-logo--lg" aria-hidden="true">
+                        {% if offer.company.logo %}
+                            <img src="{{ offer.company.logo.url }}" alt="" />
+                        {% else %}
+                            <span>{{ offer.company.name|slice:":2"|upper|default:"OA" }}</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h3 class="company-card-full__name">{{ offer.company.name|default:"Orange Afrique" }}</h3>
+                        {% if offer.company.website %}
+                        <a href="{{ offer.company.website }}" target="_blank" rel="noopener noreferrer" class="company-website">
+                            {{ offer.company.website }}
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M5 2H2a1 1 0 00-1 1v7a1 1 0 001 1h7a1 1 0 001-1V7M7 1h4m0 0v4m0-4L5 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <p class="company-card-full__desc">
+                    {{ offer.company.description|default:"Orange Afrique est l'un des principaux groupes de télécommunications du continent africain, présent dans 17 pays. Nous connectons des millions de personnes et développons des solutions digitales innovantes adaptées aux besoins des marchés africains." }}
+                </p>
+                <div class="company-card-full__stats">
+                    <span>🌍 17 pays</span>
+                    <span>👥 +50 000 employés</span>
+                    <span>📅 Fondée en 2000</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Apply Section -->
+        {% if user.is_authenticated and not has_applied %}
+        <section class="offer-section offer-section--apply" id="apply-section" aria-labelledby="apply-heading">
+            <h2 class="offer-section__title" id="apply-heading">Postuler à cette offre</h2>
+
+            <form
+                class="apply-form"
+                method="POST"
+                action="{% url 'offers:apply' pk=offer.pk %}"
+                enctype="multipart/form-data"
+                novalidate
+                aria-label="Formulaire de candidature"
+            >
+                {% csrf_token %}
+
+                <!-- CV Upload -->
+                <div class="form-group">
+                    <label class="form-label" for="id_cv">
+                        CV (PDF) <span class="required" aria-hidden="true">*</span>
+                    </label>
+                    {% if user.documents.cv_file %}
+                    <div class="existing-doc">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 1h6l4 4v10H4V1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 1v4h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        CV enregistré : <strong>{{ user.documents.cv_file.name }}</strong>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="use_existing_cv" class="checkbox-input" checked />
+                            <span class="checkbox-custom" aria-hidden="true"></span>
+                            Utiliser ce CV
+                        </label>
+                    </div>
+                    {% endif %}
+                    <div class="file-upload" id="cvUpload">
+                        <input type="file" name="cv" id="id_cv" class="file-upload__input" accept=".pdf" aria-label="Télécharger votre CV" />
+                        <label for="id_cv" class="file-upload__label">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <span class="file-upload__text">Glissez votre CV ici ou <strong>cliquez pour parcourir</strong></span>
+                            <span class="file-upload__hint">PDF uniquement — 5 Mo max</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Cover Letter -->
+                <div class="form-group">
+                    <label class="form-label" for="id_cover_letter">
+                        Lettre de motivation
+                        <span class="form-label-hint">(optionnel)</span>
+                    </label>
+                    <textarea
+                        name="cover_letter"
+                        id="id_cover_letter"
+                        class="form-input form-textarea"
+                        rows="6"
+                        placeholder="Présentez-vous et expliquez votre motivation pour ce poste…"
+                        maxlength="2000"
+                    ></textarea>
+                    <div class="textarea-counter">
+                        <span id="charCount">0</span> / 2000 caractères
+                    </div>
+                </div>
+
+                <!-- Availability -->
+                <div class="form-group">
+                    <label class="form-label" for="id_availability">Date de disponibilité</label>
+                    <input type="date" name="availability" id="id_availability" class="form-input" />
+                </div>
+
+                <div class="apply-form__footer">
+                    <button type="submit" class="btn btn--primary btn--lg">
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 9l14-7-7 14V9H2z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Envoyer ma candidature
+                    </button>
+                    <p class="apply-form__note">
+                        Vos informations sont transmises directement à l'entreprise et ne sont pas partagées avec des tiers.
+                    </p>
+                </div>
+            </form>
+        </section>
+        {% elif has_applied %}
+        <div class="applied-banner" role="status">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#22c55e" opacity=".15"/><path d="M7 12l4 4 6-7" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div>
+                <strong>Candidature envoyée avec succès</strong>
+                <p>Vous avez postulé à cette offre. Suivez l'état de votre candidature dans votre tableau de bord.</p>
+            </div>
+            <a href="{% url 'dashboard:home' %}" class="btn btn--sm btn--outline">Voir mes candidatures</a>
+        </div>
+        {% endif %}
+
+    </article>
+
+    <!-- ===== RIGHT: Sidebar ===== -->
+    <aside class="offer-sidebar" aria-label="Informations complémentaires">
+
+        <!-- Quick Info Card -->
+        <div class="sidebar-card">
+            <h3 class="sidebar-card__title">Résumé de l'offre</h3>
+            <ul class="offer-summary">
+                <li class="offer-summary__item">
+                    <span class="summary-label">Type</span>
+                    <span class="summary-value">
+                        <span class="offer-type offer-type--{{ offer.type|default:'stage' }}">
+                            {{ offer.get_type_display|default:"Stage" }}
+                        </span>
+                    </span>
+                </li>
+                <li class="offer-summary__item">
+                    <span class="summary-label">Lieu</span>
+                    <span class="summary-value">{{ offer.location|default:"Dakar, Sénégal" }}</span>
+                </li>
+                <li class="offer-summary__item">
+                    <span class="summary-label">Durée</span>
+                    <span class="summary-value">{{ offer.duration|default:"6 mois" }}</span>
+                </li>
+                <li class="offer-summary__item">
+                    <span class="summary-label">Rémunération</span>
+                    <span class="summary-value">{{ offer.salary|default:"150k – 250k FCFA" }}</span>
+                </li>
+                <li class="offer-summary__item">
+                    <span class="summary-label">Date limite</span>
+                    <span class="summary-value {% if offer.is_urgent %}text-urgent{% endif %}">
+                        {{ offer.deadline|date:"d F Y"|default:"15 juillet 2025" }}
+                    </span>
+                </li>
+                <li class="offer-summary__item">
+                    <span class="summary-label">Secteur</span>
+                    <span class="summary-value">{{ offer.sector|default:"Télécommunications" }}</span>
+                </li>
+                <li class="offer-summary__item">
+                    <span class="summary-label">Candidatures</span>
+                    <span class="summary-value">{{ offer.applications_count|default:"47" }} postulants</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Skills Tags -->
+        <div class="sidebar-card">
+            <h3 class="sidebar-card__title">Compétences requises</h3>
+            <div class="skills-cloud">
+                {% for tag in offer.tags.all %}
+                <a href="{% url 'offers:list' %}?q={{ tag.name }}" class="skill-tag skill-tag--link">{{ tag.name }}</a>
+                {% empty %}
+                <span class="skill-tag">React.js</span>
+                <span class="skill-tag">Python</span>
+                <span class="skill-tag">Django</span>
+                <span class="skill-tag">PostgreSQL</span>
+                <span class="skill-tag">Git</span>
+                <span class="skill-tag">REST API</span>
+                <span class="skill-tag">HTML/CSS</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Similar Offers -->
+        <div class="sidebar-card">
+            <h3 class="sidebar-card__title">Offres similaires</h3>
+            <ul class="similar-offers">
+                {% for similar in similar_offers %}
+                <li class="similar-offer">
+                    <a href="{% url 'offers:detail' pk=similar.pk %}" class="similar-offer__link">
+                        <div class="similar-offer__logo" aria-hidden="true">
+                            <span>{{ similar.company.name|slice:":2"|upper }}</span>
+                        </div>
+                        <div>
+                            <strong class="similar-offer__title">{{ similar.title }}</strong>
+                            <span class="similar-offer__meta">{{ similar.company.name }} · {{ similar.location }}</span>
+                        </div>
+                    </a>
+                </li>
+                {% empty %}
+                <li class="similar-offer">
+                    <a href="{% url 'offers:detail' pk=1 %}" class="similar-offer__link">
+                        <div class="similar-offer__logo" aria-hidden="true"><span>WB</span></div>
+                        <div>
+                            <strong class="similar-offer__title">Junior Data Analyst Intern</strong>
+                            <span class="similar-offer__meta">Banque Mondiale · Remote</span>
+                        </div>
+                    </a>
+                </li>
+                <li class="similar-offer">
+                    <a href="{% url 'offers:detail' pk=2 %}" class="similar-offer__link">
+                        <div class="similar-offer__logo similar-offer__logo--green" aria-hidden="true"><span>EY</span></div>
+                        <div>
+                            <strong class="similar-offer__title">Dev Backend Python</strong>
+                            <span class="similar-offer__meta">Ernst & Young · Abidjan</span>
+                        </div>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Alert CTA -->
+        <div class="sidebar-card sidebar-card--cta">
+            <h3>Ne ratez pas les prochaines offres</h3>
+            <p>Créez une alerte pour recevoir automatiquement les offres similaires.</p>
+            {% if user.is_authenticated %}
+            <button class="btn btn--primary btn--full" id="createAlertBtn">
+                🔔 Créer une alerte
+            </button>
+            {% else %}
+            <a href="{% url 'accounts:register' %}" class="btn btn--primary btn--full">
+                Créer une alerte gratuite
+            </a>
+            {% endif %}
+        </div>
+    </aside>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    /* Character counter for cover letter */
+    const textarea = document.getElementById('id_cover_letter');
+    const counter = document.getElementById('charCount');
+    if (textarea && counter) {
+        textarea.addEventListener('input', () => {
+            counter.textContent = textarea.value.length;
+        });
+    }
+</script>
+{% endblock %}

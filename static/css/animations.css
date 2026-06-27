@@ -1,0 +1,649 @@
+/* ============================================================
+   STAGEOPPORT — animations.css
+   Animations, transitions, effets hover et scroll
+   ============================================================ */
+
+/* ============================================================
+   1. ANIMATIONS DE BASE (keyframes)
+   ============================================================ */
+
+/* Fade up — apparition en montant */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Fade in simple */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Fade down */
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Slide in depuis la droite */
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Slide in depuis la gauche */
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Scale up */
+@keyframes scaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Blob flottant */
+@keyframes blobFloat {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(20px, -20px) scale(1.05);
+  }
+  66% {
+    transform: translate(-15px, 15px) scale(0.97);
+  }
+}
+
+/* Blob rotation lente */
+@keyframes blobRotate {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) scale(1.08); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+/* Compteur numérique (pulsation) */
+@keyframes countPulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+/* Shimmer (chargement squelette) */
+@keyframes shimmer {
+  0%   { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+
+/* Spin */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Bounce léger */
+@keyframes bounceSoft {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-6px); }
+}
+
+/* Glow pulsant */
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(45,125,210,0.2); }
+  50%       { box-shadow: 0 0 40px rgba(45,125,210,0.5); }
+}
+
+/* Marquee (logos partenaires — déjà dans main.css) */
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Ligne de scroll hero */
+@keyframes scrollLine {
+  0%   { height: 0; opacity: 1; }
+  100% { height: 40px; opacity: 0; }
+}
+
+/* ============================================================
+   2. CLASSES D'ANIMATION — Hero page
+   ============================================================ */
+
+/* Éléments du hero animés au chargement */
+.animate-fade-up {
+  opacity: 0;
+  animation: fadeUp 0.7s ease forwards;
+}
+
+.animate-delay-1 { animation-delay: 0.15s; }
+.animate-delay-2 { animation-delay: 0.30s; }
+.animate-delay-3 { animation-delay: 0.45s; }
+.animate-delay-4 { animation-delay: 0.60s; }
+.animate-delay-5 { animation-delay: 0.75s; }
+
+/* ============================================================
+   3. ANIMATIONS AU SCROLL (Intersection Observer)
+   ============================================================ */
+
+/* État initial — invisible avant l'entrée dans le viewport */
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+/* État visible — déclenché par JS */
+.animate-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Variantes de direction */
+.animate-on-scroll.from-left {
+  transform: translateX(-30px);
+}
+
+.animate-on-scroll.from-right {
+  transform: translateX(30px);
+}
+
+.animate-on-scroll.from-left.is-visible,
+.animate-on-scroll.from-right.is-visible {
+  transform: translateX(0);
+}
+
+.animate-on-scroll.scale-in {
+  transform: scale(0.94);
+}
+
+.animate-on-scroll.scale-in.is-visible {
+  transform: scale(1);
+}
+
+/* Délais pour les grilles (nth-child) */
+.animate-on-scroll:nth-child(1) { transition-delay: 0.00s; }
+.animate-on-scroll:nth-child(2) { transition-delay: 0.08s; }
+.animate-on-scroll:nth-child(3) { transition-delay: 0.16s; }
+.animate-on-scroll:nth-child(4) { transition-delay: 0.24s; }
+.animate-on-scroll:nth-child(5) { transition-delay: 0.32s; }
+.animate-on-scroll:nth-child(6) { transition-delay: 0.40s; }
+
+/* ============================================================
+   4. BLOBS ANIMÉS
+   ============================================================ */
+
+.blob--1 { animation: blobFloat 12s ease-in-out infinite; }
+.blob--2 { animation: blobFloat 16s ease-in-out infinite reverse; }
+.blob--3 { animation: blobFloat 10s ease-in-out infinite 2s; }
+
+.blob--auth-1 { animation: blobFloat 14s ease-in-out infinite; }
+.blob--auth-2 { animation: blobFloat 18s ease-in-out infinite reverse; }
+
+.blob--cta-1 { animation: blobFloat 12s ease-in-out infinite; }
+.blob--cta-2 { animation: blobFloat 15s ease-in-out infinite reverse 1s; }
+
+/* ============================================================
+   5. NAVBAR — Animation à l'entrée
+   ============================================================ */
+.navbar {
+  animation: fadeDown 0.5s ease forwards;
+}
+
+/* ============================================================
+   6. HOVER EFFECTS — Cards
+   ============================================================ */
+
+/* Offer card — bordure lumineuse au hover */
+.offer-card {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+/* Category card */
+.category-card {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+/* Testimonial card */
+.testimonial-card {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+/* Stat card */
+.stat-card {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Dashboard card */
+.dashboard-card {
+  transition: box-shadow 0.2s ease;
+}
+
+/* ============================================================
+   7. HOVER EFFECTS — Boutons avancés
+   ============================================================ */
+
+/* Ripple effect sur les boutons primaires */
+.btn--primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn--primary::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 0; height: 0;
+  background: rgba(255,255,255,0.2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.5s ease, height 0.5s ease, opacity 0.5s ease;
+  opacity: 0;
+}
+
+.btn--primary:active::before {
+  width: 300px;
+  height: 300px;
+  opacity: 0;
+}
+
+/* ============================================================
+   8. NAVBAR — Scroll effect (géré par JS + classe)
+   ============================================================ */
+
+.navbar {
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease,
+    backdrop-filter 0.3s ease;
+}
+
+/* ============================================================
+   9. SEARCH BAR — Focus animation
+   ============================================================ */
+
+.search-bar {
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.search-bar:focus-within {
+  box-shadow:
+    0 20px 60px rgba(10,22,40,0.3),
+    0 0 0 2px rgba(45,125,210,0.3);
+  transform: translateY(-2px);
+}
+
+.search-bar__input {
+  transition: color 0.2s ease;
+}
+
+/* ============================================================
+   10. FORM INPUTS — Animations focus
+   ============================================================ */
+
+.form-input {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+/* Label flottant (effet) */
+.form-group:focus-within .form-label {
+  color: #2D7DD2;
+}
+
+/* ============================================================
+   11. USER MENU DROPDOWN
+   ============================================================ */
+
+.user-menu__dropdown {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s ease;
+}
+
+/* ============================================================
+   12. MOBILE MENU
+   ============================================================ */
+
+.mobile-menu {
+  transition:
+    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.35s ease;
+}
+
+/* ============================================================
+   13. TOAST NOTIFICATIONS — Entrée/Sortie
+   ============================================================ */
+
+.toast {
+  animation: slideInRight 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.toast.removing {
+  animation: slideOutRight 0.3s ease forwards;
+}
+
+@keyframes slideOutRight {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+    max-height: 100px;
+    margin-bottom: 12px;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(40px);
+    max-height: 0;
+    margin-bottom: 0;
+  }
+}
+
+/* ============================================================
+   14. PAGINATION — Hover
+   ============================================================ */
+
+.pagination__btn,
+.pagination__page {
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.pagination__btn:hover,
+.pagination__page:hover {
+  transform: translateY(-1px);
+}
+
+/* ============================================================
+   15. LOGOS MARQUEE — Pause au hover
+   ============================================================ */
+
+.logos-track:hover .logos-track__inner {
+  animation-play-state: paused;
+}
+
+/* ============================================================
+   16. SKILL TAGS — Pop au hover
+   ============================================================ */
+
+.skill-tag {
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.skill-tag:hover {
+  transform: translateY(-1px);
+}
+
+/* ============================================================
+   17. PROFILE AVATAR — Zoom au hover
+   ============================================================ */
+
+.profile-avatar {
+  transition: transform 0.3s ease;
+}
+
+.profile-avatar-wrapper:hover .profile-avatar {
+  transform: scale(1.04);
+}
+
+/* ============================================================
+   18. TIMELINE — Apparition des items
+   ============================================================ */
+
+.timeline-item {
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.timeline-dot {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.timeline-item:hover .timeline-dot {
+  transform: scale(1.3);
+}
+
+/* ============================================================
+   19. OFFER TABS — Indicateur glissant
+   ============================================================ */
+
+.offer-tab {
+  transition:
+    color 0.2s ease,
+    border-bottom-color 0.2s ease;
+}
+
+/* ============================================================
+   20. COMPLETION BAR — Animation à l'entrée
+   ============================================================ */
+
+.completion-bar__fill {
+  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   21. SIDEBAR NAV — Dashboard
+   ============================================================ */
+
+.dashboard-nav__link {
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    padding-left 0.2s ease;
+}
+
+.dashboard-nav__link:hover {
+  padding-left: 20px;
+}
+
+/* ============================================================
+   22. STAT COUNTER — Animation JS (data-count)
+   ============================================================ */
+
+.stat-value.counting {
+  animation: countPulse 0.15s ease;
+}
+
+/* ============================================================
+   23. FILE UPLOAD — Drag over
+   ============================================================ */
+
+.file-upload__label {
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.file-upload__label.drag-over {
+  border-color: #2D7DD2;
+  background: rgba(45,125,210,0.05);
+  transform: scale(1.01);
+}
+
+/* ============================================================
+   24. ROLE SELECTOR — Transition
+   ============================================================ */
+
+.role-option__box {
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.role-option__box:hover {
+  transform: translateY(-2px);
+  border-color: #7AB8F5;
+}
+
+/* ============================================================
+   25. COMPANY LOGO — Rotation légère
+   ============================================================ */
+
+.company-logo {
+  transition: transform 0.3s ease;
+}
+
+.offer-card:hover .company-logo {
+  transform: rotate(-3deg) scale(1.05);
+}
+
+/* ============================================================
+   26. SOCIAL BUTTONS — Hover slide
+   ============================================================ */
+
+.btn-social {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* ============================================================
+   27. DROPDOWN ITEMS
+   ============================================================ */
+
+.dropdown-item {
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    padding-left 0.15s ease;
+}
+
+.dropdown-item:hover {
+  padding-left: 18px;
+}
+
+/* ============================================================
+   28. PAGE TRANSITIONS (optionnel)
+   ============================================================ */
+
+.page-transition-enter {
+  animation: fadeIn 0.3s ease forwards;
+}
+
+/* ============================================================
+   29. SKELETON LOADING
+   ============================================================ */
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--gray-100) 25%,
+    var(--gray-50) 50%,
+    var(--gray-100) 75%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
+  border-radius: var(--radius-md);
+}
+
+.skeleton-text {
+  height: 16px;
+  margin-bottom: 8px;
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-title {
+  height: 24px;
+  width: 60%;
+  margin-bottom: 12px;
+}
+
+.skeleton-card {
+  height: 280px;
+  border-radius: var(--radius-lg);
+}
+
+/* ============================================================
+   30. REDUCED MOTION — Accessibilité
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-fade-up,
+  .animate-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .blob--1,
+  .blob--2,
+  .blob--3,
+  .blob--auth-1,
+  .blob--auth-2,
+  .blob--cta-1,
+  .blob--cta-2 {
+    animation: none !important;
+  }
+
+  .logos-track__inner {
+    animation: none !important;
+  }
+}

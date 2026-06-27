@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Offres{% endblock %}
+{% block body_class %}page-offers{% endblock %}
+{% block nav_offers %}nav-link--active{% endblock %}
+
+{% block content %}
+
+<!-- ============================================================
+     PAGE HEADER
+     ============================================================ -->
+<section class="page-hero page-hero--offers">
+    <div class="page-hero__bg" aria-hidden="true">
+        <div class="blob blob--sm blob--1"></div>
+        <div class="blob blob--sm blob--2"></div>
+        <div class="grid-overlay"></div>
+    </div>
+    <div class="container page-hero__content">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{% url 'offers:home' %}">Accueil</a>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">Offres</span>
+        </nav>
+        <h1 class="page-hero__title">
+            {% if request.GET.q %}
+                Résultats pour « <em>{{ request.GET.q }}</em> »
+            {% elif request.GET.type %}
+                {{ request.GET.type|capfirst }}s disponibles
+            {% else %}
+                Toutes les offres
+            {% endif %}
+        </h1>
+        <p class="page-hero__sub">
+            {% if paginator %}
+                <strong>{{ paginator.count }}</strong> opportunité{{ paginator.count|pluralize }} trouvée{{ paginator.count|pluralize }}
+            {% else %}
+                Explorez des milliers d'opportunités professionnelles
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<!-- ============================================================
+     MAIN CONTENT: FILTERS + OFFERS
+     ============================================================ -->
+<div class="container offers-layout">
+
+    <!-- ===== SIDEBAR FILTERS ===== -->
+    <aside class="offers-sidebar" aria-label="Filtres de recherche">
+        <div class="sidebar-card">
+            <div class="sidebar-card__header">
+                <h2 class="sidebar-card__title">Filtres</h2>
+                <a href="{% url 'offers:list' %}" class="sidebar-reset">Réinitialiser</a>
+            </div>
+
+            <form class="filters-form" method="GET" action="{% url 'offers:list' %}" id="filtersForm">
+
+                <!-- Search -->
+                <div class="filter-group">
+                    <label class="filter-label" for="filterSearch">Recherche</label>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                        <input
+                            type="text"
+                            name="q"
+                            id="filterSearch"
+                            class="form-input form-input--sm"
+                            placeholder="Poste, mot-clé…"
+                            value="{{ request.GET.q|default:'' }}"
+                        />
+                    </div>
+                </div>
+
+                <!-- Location -->
+                <div class="filter-group">
+                    <label class="filter-label" for="filterLocation">Localisation</label>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1C5.8 1 4 2.8 4 5c0 4 4 10 4 10s4-6 4-10c0-2.2-1.8-4-4-4z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="5" r="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
+                        <input
+                            type="text"
+                            name="location"
+                            id="filterLocation"
+                            class="form-input form-input--sm"
+                            placeholder="Ville, pays…"
+                            value="{{ request.GET.location|default:'' }}"
+                        />
+                    </div>
+                </div>
+
+                <!-- Type -->
+                <div class="filter-group">
+                    <span class="filter-label">Type d'offre</span>
+                    <div class="checkbox-group">
+                        {% for value, label in offer_types %}
+                        <label class="checkbox-label">
+                            <input
+                                type="checkbox"
+                                name="type"
+                                value="{{ value }}"
+                                class="checkbox-input"
+                                {% if value in request.GET.getlist.type %}checked{% endif %}
+                            />
+                            <span class="checkbox-custom" aria-hidden="true"></span>
+                            {{ label }}
+                        </label>
+                        {% empty %}
+                        <label class="checkbox-label"><input type="checkbox" name="type" value="stage" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>Stage</label>
+                        <label class="checkbox-label"><input type="checkbox" name="type" value="emploi" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>Emploi</label>
+                        <label class="checkbox-label"><input type="checkbox" name="type" value="bourse" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>Bourse</label>
+                        <label class="checkbox-label"><input type="checkbox" name="type" value="volontariat" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>Volontariat</label>
+                        <label class="checkbox-label"><input type="checkbox" name="type" value="formation" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>Formation</label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Contract Type -->
+                <div class="filter-group">
+                    <span class="filter-label">Contrat</span>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label"><input type="checkbox" name="contract" value="cdi" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>CDI</label>
+                        <label class="checkbox-label"><input type="checkbox" name="contract" value="cdd" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>CDD</label>
+                        <label class="checkbox-label"><input type="checkbox" name="contract" value="freelance" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>Freelance</label>
+                        <label class="checkbox-label"><input type="checkbox" name="contract" value="remote" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>Télétravail</label>
+                    </div>
+                </div>
+
+                <!-- Sector -->
+                <div class="filter-group">
+                    <label class="filter-label" for="filterSector">Secteur</label>
+                    <select name="sector" id="filterSector" class="form-input form-input--sm form-select">
+                        <option value="">Tous les secteurs</option>
+                        <option value="tech">Technologie & IT</option>
+                        <option value="finance">Finance & Banque</option>
+                        <option value="sante">Santé</option>
+                        <option value="education">Éducation</option>
+                        <option value="humanitaire">Humanitaire & ONG</option>
+                        <option value="marketing">Marketing & Com</option>
+                        <option value="energie">Énergie</option>
+                        <option value="agriculture">Agriculture</option>
+                    </select>
+                </div>
+
+                <!-- Experience -->
+                <div class="filter-group">
+                    <span class="filter-label">Expérience requise</span>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label"><input type="checkbox" name="exp" value="0" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>Aucune (débutant)</label>
+                        <label class="checkbox-label"><input type="checkbox" name="exp" value="1" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>1 – 3 ans</label>
+                        <label class="checkbox-label"><input type="checkbox" name="exp" value="3" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>3 – 5 ans</label>
+                        <label class="checkbox-label"><input type="checkbox" name="exp" value="5" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>5 ans et plus</label>
+                    </div>
+                </div>
+
+                <!-- Deadline -->
+                <div class="filter-group">
+                    <span class="filter-label">Date limite</span>
+                    <div class="radio-group">
+                        <label class="checkbox-label"><input type="radio" name="deadline" value="" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>Toutes</label>
+                        <label class="checkbox-label"><input type="radio" name="deadline" value="7" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>Dans 7 jours</label>
+                        <label class="checkbox-label"><input type="radio" name="deadline" value="30" class="checkbox-input"/><span class="checkbox-custom" aria-hidden="true"></span>Dans 30 jours</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--full">Appliquer les filtres</button>
+            </form>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="sidebar-card sidebar-card--sm">
+            <h3 class="sidebar-card__title">Recherches rapides</h3>
+            <div class="quick-links">
+                <a href="{% url 'offers:list' %}?type=stage&location=dakar" class="quick-link">Stages à Dakar</a>
+                <a href="{% url 'offers:list' %}?type=bourse" class="quick-link">Bourses internationales</a>
+                <a href="{% url 'offers:list' %}?contract=remote" class="quick-link">Télétravail</a>
+                <a href="{% url 'offers:list' %}?sector=tech" class="quick-link">Tech & IT</a>
+                <a href="{% url 'offers:list' %}?sector=humanitaire" class="quick-link">Humanitaire</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===== OFFERS MAIN COLUMN ===== -->
+    <section class="offers-main" aria-label="Liste des offres">
+
+        <!-- Toolbar -->
+        <div class="offers-toolbar">
+            <div class="offers-toolbar__left">
+                <!-- Active filters chips -->
+                {% if request.GET.q or request.GET.type or request.GET.location %}
+                <div class="active-filters" aria-label="Filtres actifs">
+                    {% if request.GET.q %}
+                    <span class="active-filter-chip">
+                        {{ request.GET.q }}
+                        <a href="?" class="chip-remove" aria-label="Supprimer ce filtre">✕</a>
+                    </span>
+                    {% endif %}
+                    {% if request.GET.type %}
+                    <span class="active-filter-chip">
+                        {{ request.GET.type|capfirst }}
+                        <a href="?" class="chip-remove" aria-label="Supprimer ce filtre">✕</a>
+                    </span>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="offers-toolbar__right">
+                <label class="form-label visually-hidden" for="sortSelect">Trier par</label>
+                <select name="sort" id="sortSelect" class="form-input form-input--sm form-select" onchange="this.form.submit()">
+                    <option value="-created_at">Plus récentes</option>
+                    <option value="deadline">Date limite</option>
+                    <option value="title">Alphabétique</option>
+                    <option value="-views">Populaires</option>
+                </select>
+
+                <!-- View Toggle -->
+                <div class="view-toggle" role="group" aria-label="Mode d'affichage">
+                    <button class="view-toggle__btn view-toggle__btn--active" id="gridViewBtn" aria-label="Vue en grille" aria-pressed="true">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="1" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="1" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/></svg>
+                    </button>
+                    <button class="view-toggle__btn" id="listViewBtn" aria-label="Vue en liste" aria-pressed="false">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Offers Grid -->
+        <div class="offers-grid offers-grid--page" id="offersGrid">
+            {% for offer in offers %}
+            <article class="offer-card animate-on-scroll" aria-labelledby="offer-{{ offer.pk }}-title">
+                <div class="offer-card__header">
+                    <div class="company-logo {% if offer.company.logo %}company-logo--img{% else %}company-logo--{{ forloop.counter|add:1|divisibleby:2|yesno:'blue,green' }}{% endif %}" aria-hidden="true">
+                        {% if offer.company.logo %}
+                            <img src="{{ offer.company.logo.url }}" alt="{{ offer.company.name }}" />
+                        {% else %}
+                            <span>{{ offer.company.name|slice:":2"|upper }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="offer-card__meta">
+                        <span class="offer-type offer-type--{{ offer.type }}">{{ offer.get_type_display }}</span>
+                        {% if offer.is_new %}<span class="offer-hot">🌟 Nouveau</span>{% endif %}
+                        {% if offer.is_popular %}<span class="offer-hot">🔥 Populaire</span>{% endif %}
+                    </div>
+                </div>
+
+                <h3 class="offer-card__title" id="offer-{{ offer.pk }}-title">
+                    <a href="{% url 'offers:detail' pk=offer.pk %}">{{ offer.title }}</a>
+                </h3>
+                <p class="offer-card__company">{{ offer.company.name }}</p>
+
+                <div class="offer-card__details">
+                    {% if offer.location %}
+                    <span class="offer-detail">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1C4.8 1 3 2.8 3 5c0 3 4 8 4 8s4-5 4-8c0-2.2-1.8-4-4-4z" stroke="currentColor" stroke-width="1.3"/><circle cx="7" cy="5" r="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
+                        {{ offer.location }}
+                    </span>
+                    {% endif %}
+                    {% if offer.deadline %}
+                    <span class="offer-detail {% if offer.is_urgent %}offer-detail--urgent{% endif %}">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M7 4v3l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                        Expire le {{ offer.deadline|date:"d M Y" }}
+                    </span>
+                    {% endif %}
+                </div>
+
+                {% if offer.tags %}
+                <div class="offer-card__tags">
+                    {% for tag in offer.tags.all|slice:":3" %}
+                    <span class="skill-tag">{{ tag.name }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="offer-card__footer">
+                    <span class="offer-salary">
+                        {% if offer.salary %}{{ offer.salary }}{% else %}Non précisé{% endif %}
+                    </span>
+                    <div class="offer-card__actions">
+                        {% if user.is_authenticated %}
+                        <button
+                            class="btn-icon btn-favorite {% if offer.pk in user_favorites %}btn-favorite--active{% endif %}"
+                            aria-label="{% if offer.pk in user_favorites %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}"
+                            data-offer-id="{{ offer.pk }}"
+                        >
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 14.5s-7-4-7-9a4 4 0 018 0 4 4 0 018 0c0 5-9 9-9 9z" stroke="currentColor" stroke-width="1.5"/></svg>
+                        </button>
+                        {% endif %}
+                        <a href="{% url 'offers:detail' pk=offer.pk %}" class="btn btn--sm btn--primary">Voir l'offre</a>
+                    </div>
+                </div>
+            </article>
+
+            {% empty %}
+            <!-- Empty State -->
+            <div class="empty-state" role="status">
+                <div class="empty-state__icon" aria-hidden="true">
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" stroke="currentColor" stroke-width="2" opacity=".3"/><circle cx="28" cy="28" r="14" stroke="currentColor" stroke-width="2"/><path d="M38 38l10 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+                <h3 class="empty-state__title">Aucune offre trouvée</h3>
+                <p class="empty-state__sub">Essayez de modifier vos filtres ou élargissez votre recherche.</p>
+                <a href="{% url 'offers:list' %}" class="btn btn--primary">Voir toutes les offres</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- ===== PAGINATION ===== -->
+        {% if paginator and paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="Pagination des offres">
+            {% if page_obj.has_previous %}
+            <a href="?{% querystring page=page_obj.previous_page_number %}" class="pagination__btn pagination__btn--prev" aria-label="Page précédente">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            {% endif %}
+
+            <div class="pagination__pages">
+                {% for num in paginator.page_range %}
+                    {% if num == page_obj.number %}
+                    <span class="pagination__page pagination__page--current" aria-current="page">{{ num }}</span>
+                    {% elif num == 1 or num == paginator.num_pages or num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+                    <a href="?{% querystring page=num %}" class="pagination__page">{{ num }}</a>
+                    {% elif num == page_obj.number|add:"-3" or num == page_obj.number|add:"3" %}
+                    <span class="pagination__ellipsis">…</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            {% if page_obj.has_next %}
+            <a href="?{% querystring page=page_obj.next_page_number %}" class="pagination__btn pagination__btn--next" aria-label="Page suivante">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            {% endif %}
+        </nav>
+        {% endif %}
+
+    </section>
+</div>
+
+{% endblock %}
